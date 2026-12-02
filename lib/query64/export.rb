@@ -83,12 +83,10 @@ module Query64
             end
 
             # Format everything by opt
+            index_to_delete = []
             header_row.each_with_index do |header_entry, header_index|
               if query64_params[:columnsToDisplay].exclude?(header_entry)
-                header_row.delete_at(header_index)
-                rows.each do |row|
-                  row.delete_at(header_index)
-                end
+                index_to_delete << header_index
                 next
               end
               metadata = column_metadata.find do |meta|
@@ -105,6 +103,12 @@ module Query64
               end
               if opt[:use_dictionary]
                 header_row[header_index] = metadata[:label_name]
+              end
+            end
+            index_to_delete.each do |header_index|
+              header_row.delete_at(header_index)
+              rows.each do |row|
+                row.delete_at(header_index)
               end
             end
 
