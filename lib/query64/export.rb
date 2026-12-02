@@ -41,6 +41,8 @@ module Query64
 
           csv_content = CSV.generate(headers: true, col_sep: ';') do |csv|
 
+            1.times do
+
             # Header
             data_rows.first.keys.each do |key|
               if json_key_association.exclude?(key)
@@ -76,6 +78,8 @@ module Query64
               end
 
               rows << row
+            end
+
             end
 
             # Format everything by opt
