@@ -41,6 +41,8 @@ module Query64
 
           csv_content = CSV.generate(headers: true, col_sep: ';') do |csv|
 
+            1.times do
+
             # Header
             data_rows.first.keys.each do |key|
               if json_key_association.exclude?(key)
@@ -78,13 +80,13 @@ module Query64
               rows << row
             end
 
+            end
+
             # Format everything by opt
+            index_to_delete = []
             header_row.each_with_index do |header_entry, header_index|
               if query64_params[:columnsToDisplay].exclude?(header_entry)
-                header_row.delete_at(header_index)
-                rows.each do |row|
-                  row.delete_at(header_index)
-                end
+                index_to_delete << header_index
                 next
               end
               metadata = column_metadata.find do |meta|
@@ -101,6 +103,12 @@ module Query64
               end
               if opt[:use_dictionary]
                 header_row[header_index] = metadata[:label_name]
+              end
+            end
+            index_to_delete.each do |header_index|
+              header_row.delete_at(header_index)
+              rows.each do |row|
+                row.delete_at(header_index)
               end
             end
 
