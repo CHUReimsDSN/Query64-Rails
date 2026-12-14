@@ -4,6 +4,12 @@ title: Changelog
 
 # Changelog
 
+### 2.2.5
+
+- La recherche rapide des grilles recherche désormais dans les colonnes non-affichées (mais autorisées)
+
+<br />
+
 ### 2.2.4
 
 - Correction d'un bug qui désynchroniser les lignes du header dans l'export au format `csv`

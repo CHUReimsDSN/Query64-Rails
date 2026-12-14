@@ -28,6 +28,7 @@ module Query64
       self.alias_start_table = "start_table_final"
       self.alias_start_table_sub_request = "start_table_sub_request"
       self.columns_to_select_meta_data = []
+      self.columns_allowed_meta_data = []
       self.filters = []
       self.filters_must_apply = []
       self.filters_quick_search = []
@@ -78,6 +79,7 @@ module Query64
         if columns_to_select_params.find { |column_to_select| column_to_select == meta_data[:field_name] } != nil
           self.columns_to_select_meta_data << meta_data
         end
+        self.columns_allowed_meta_data << meta_data
       end
 
       # Ensure primary key of resource is included
@@ -551,8 +553,8 @@ module Query64
       end
       sanitized_quick_search = ActiveRecord::Base.connection.quote_string(quick_search.to_s)
       map_model_options = {}
-      self.columns_to_select_meta_data.each do |column_to_select_metadata|
-        model_class = column_to_select_metadata[:association_class_name]
+      self.columns_allowed_meta_data.each do |allowed_column_metadata|
+        model_class = allowed_column_metadata[:association_class_name]
         if model_class.nil?
           model_class = self.resource_class
         end
@@ -565,17 +567,14 @@ module Query64
           end
           map_model_options[model_class.to_s] = options
         end
-        if options.class != Array
-          raise Query64Exception.new("Invalid returned type for method query64_'quick_search_columns' for model #{model_class.to_s}", 500)
-        end
         if !options.include?('*')
-          if !options.include?(column_to_select_metadata[:raw_field_name])
+          if !options.include?(allowed_column_metadata[:raw_field_name])
             next
           end
         end
         self.filters_quick_search << {
           filter: sanitized_quick_search,
-          column_meta_data: column_to_select_metadata,
+          column_meta_data: allowed_column_metadata,
         }
       end
     end
