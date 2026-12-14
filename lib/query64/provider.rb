@@ -4,6 +4,7 @@ module Query64
                 :alias_start_table,
                 :alias_start_table_sub_request,
                 :columns_to_select_meta_data,
+                :columns_allowed_meta_data,
                 :limit,
                 :offset,
                 :filters,
