@@ -103,12 +103,11 @@ module Query64
             end
             offset = 0
             index_to_delete.each do |header_index|
-              computed_offset = header_index + offset
-              header_row.delete_at(computed_offset)
+              header_row.delete_at(header_index + offset)
               rows.each do |row|
-                row.delete_at(computed_offset)
+                row.delete_at(header_index + offset)
               end
-              offset += 1
+              offset -= 1
             end
 
             csv << header_row
